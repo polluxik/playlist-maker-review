@@ -8,25 +8,46 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
+import androidx.datastore.preferences.preferencesDataStore
+import androidx.room.Room
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.playlistmaker.data.Storage
+import com.example.playlistmaker.data.AppDatabase
+import com.example.playlistmaker.data.ITunesClient
+import com.example.playlistmaker.data.LibraryRepositoryImpl
+import com.example.playlistmaker.data.SearchHistoryImpl
+import com.example.playlistmaker.ui.LibraryViewModel
 import com.example.playlistmaker.data.TracksRepositoryImpl
 import com.example.playlistmaker.ui.PlaylistHost
 import com.example.playlistmaker.ui.SearchViewModel
 
+private val android.content.Context.historyStore by preferencesDataStore("search_history")
+
 class MainActivity : ComponentActivity() {
+    private fun buildDatabase(): AppDatabase = Room.databaseBuilder(
+        applicationContext, AppDatabase::class.java, "playlist-maker.db",
+    ).build()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val database by lazy { buildDatabase() }
         val factory = viewModelFactory {
-            initializer { SearchViewModel(TracksRepositoryImpl(Storage())) }
+            initializer {
+                SearchViewModel(
+                    TracksRepositoryImpl(ITunesClient(), Storage(), database.tracks()),
+                    SearchHistoryImpl(applicationContext.historyStore),
+                )
+            }
+            initializer { LibraryViewModel(LibraryRepositoryImpl(database)) }
         }
         val search = ViewModelProvider(this, factory)[SearchViewModel::class.java]
+        val library = ViewModelProvider(this, factory)[LibraryViewModel::class.java]
         setContent {
             MaterialTheme {
                 PlaylistHost(
                     search = search,
+                    library = library,
                     onShare = {
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"

@@ -19,7 +19,29 @@
     <string name="search_error">Не удалось выполнить поиск</string>
     <string name="search_empty">Ничего не найдено</string>
     <string name="track_cover">Обложка трека</string>
-    <string name="music_placeholder">♫</string>
+
+    <string name="new_playlist">Новый плейлист</string>
+    <string name="playlist_name">Название</string>
+    <string name="playlist_description">Описание</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="favorites">Избранное</string>
+    <string name="no_favorites">В избранном пока нет треков</string>
     <string name="track_details">О треке</string>
+    <string name="track_missing">Трек не найден</string>
+    <string name="playlist_details">О плейлисте</string>
+    <string name="playlist_missing">Плейлист не найден</string>
+    <string name="no_playlist_tracks">В плейлисте пока нет треков</string>
+    <string name="playlist_count">Треков: %1$d</string>
+    <string name="playlist_added">Трек добавлен в плейлист</string>
+    <string name="add_to_playlist">Добавить в плейлист</string>
+    <string name="favorite_add">Добавить в избранное</string>
+    <string name="favorite_remove">Убрать из избранного</string>
+    <string name="history">История поиска</string>
+    <string name="delete_title">Удалить плейлист?</string>
+    <string name="delete_description">Плейлист «%1$s» будет удалён. Избранные треки сохранятся.</string>
+    <string name="delete">Удалить</string>
+    <string name="library_error">Не удалось сохранить изменения. Попробуйте ещё раз.</string>
     <string name="ok">ОК</string>
+    <string name="music_placeholder">♫</string>
 </resources>

@@ -2,6 +2,8 @@ package com.example.playlistmaker.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.database.sqlite.SQLiteException
+import com.example.playlistmaker.domain.SearchHistory
 import com.example.playlistmaker.domain.Track
 import com.example.playlistmaker.domain.TracksRepository
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +21,11 @@ sealed interface SearchState {
     data object Fail : SearchState
 }
 
-class SearchViewModel(private val repository: TracksRepository) : ViewModel() {
+class SearchViewModel(
+    private val repository: TracksRepository,
+    private val history: SearchHistory,
+) : ViewModel() {
+    val queries = history.queries
     private val _state = MutableStateFlow<SearchState>(SearchState.Initial)
     val state = _state.asStateFlow()
     private var request: Job? = null
@@ -31,8 +37,15 @@ class SearchViewModel(private val repository: TracksRepository) : ViewModel() {
         request = viewModelScope.launch {
             _state.value = SearchState.Searching
             _state.value = try {
+                try {
+                    history.record(query)
+                } catch (_: IOException) {
+                    // Search remains available if the history file cannot be written.
+                }
                 SearchState.Success(withContext(Dispatchers.IO) { repository.searchTracks(query) })
             } catch (_: IOException) {
+                SearchState.Fail
+            } catch (_: SQLiteException) {
                 SearchState.Fail
             }
         }
