@@ -23,7 +23,8 @@ APK появится в app/build/outputs/apk/debug/app-debug.apk.
 Стандартный Storage работает успешно. Ошибку можно воспроизвести подстановкой NetworkClient, выбрасывающего IOException.
 
 Почта поддержки — chelovek3224@yandex.ru.
-Ссылка https://example.com/terms в strings.xml — заглушка. Замените её на опубликованное соглашение перед сдачей.
+Кнопка соглашения открывает PDF в просмотрщике GitHub. Документ расположен в docs/user-agreement.pdf.
+Это демонстрационный документ для учебного проекта.
 
 ## Сдача
 
