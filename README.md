@@ -22,8 +22,8 @@ APK появится в app/build/outputs/apk/debug/app-debug.apk.
 Промежуточная версия ищет в Storage. Состояние Fail обрабатывает IOException.
 Стандартный Storage работает успешно. Ошибку можно воспроизвести подстановкой NetworkClient, выбрасывающего IOException.
 
-Адрес support@example.com и https://example.com/terms — заглушки в strings.xml.
-Замените их на адрес разработчика и опубликованное соглашение перед сдачей.
+Почта поддержки — chelovek3224@yandex.ru.
+Ссылка https://example.com/terms в strings.xml — заглушка. Замените её на опубликованное соглашение перед сдачей.
 
 ## Сдача
 
