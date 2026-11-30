@@ -1,0 +1,45 @@
+package com.example.playlistmaker.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.playlistmaker.domain.Track
+import com.example.playlistmaker.domain.TracksRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+sealed interface SearchState {
+    data object Initial : SearchState
+    data object Searching : SearchState
+    data class Success(val tracks: List<Track>) : SearchState
+    data object Fail : SearchState
+}
+
+class SearchViewModel(private val repository: TracksRepository) : ViewModel() {
+    private val _state = MutableStateFlow<SearchState>(SearchState.Initial)
+    val state = _state.asStateFlow()
+    private var request: Job? = null
+
+    fun search(input: String) {
+        val query = input.trim()
+        if (query.isEmpty()) return
+        request?.cancel()
+        request = viewModelScope.launch {
+            _state.value = SearchState.Searching
+            _state.value = try {
+                SearchState.Success(withContext(Dispatchers.IO) { repository.searchTracks(query) })
+            } catch (_: IOException) {
+                SearchState.Fail
+            }
+        }
+    }
+
+    fun clear() {
+        request?.cancel()
+        _state.value = SearchState.Initial
+    }
+}
