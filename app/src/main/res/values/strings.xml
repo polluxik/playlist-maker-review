@@ -13,7 +13,7 @@
     <string name="support_email">chelovek3224@yandex.ru</string>
     <string name="support_subject">Вопрос о Playlist Maker</string>
     <string name="support_body">Здравствуйте! У меня вопрос по приложению.</string>
-    <string name="terms_url">https://example.com/terms</string>
+    <string name="terms_url">https://github.com/polluxik/playlist-maker-review/blob/main/docs/user-agreement.pdf</string>
     <string name="no_handler">Не найдено подходящее приложение</string>
     <string name="search_prompt">Введите название трека или исполнителя</string>
     <string name="search_error">Не удалось выполнить поиск</string>
