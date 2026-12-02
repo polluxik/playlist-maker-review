@@ -53,21 +53,30 @@ fun PlaylistsScreen(model: LibraryViewModel, onPlaylist: (Long) -> Unit, onCreat
     }
 
     playlists.firstOrNull { it.id == pendingDelete }?.let { playlist ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(R.string.delete_title)) },
-            text = { Text(stringResource(R.string.delete_description, playlist.name)) },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.cancel)) }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingDelete = null
-                    model.deletePlaylist(playlist.id)
-                }) { Text(stringResource(R.string.delete)) }
+        DeletePlaylistDialog(
+            name = playlist.name,
+            onDismiss = { pendingDelete = null },
+            onConfirm = {
+                pendingDelete = null
+                model.deletePlaylist(playlist.id)
             },
         )
     }
+}
+
+@Composable
+private fun DeletePlaylistDialog(name: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_title)) },
+        text = { Text(stringResource(R.string.delete_description, name)) },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete)) }
+        },
+    )
 }
 
 @Composable
@@ -96,7 +105,13 @@ fun CreatePlaylistScreen(model: LibraryViewModel, onSaved: () -> Unit) {
 }
 
 @Composable
-fun PlaylistScreen(id: Long, model: LibraryViewModel, onTrack: (Long) -> Unit) {
+fun PlaylistScreen(
+    id: Long,
+    model: LibraryViewModel,
+    onTrack: (Long) -> Unit,
+    onDeleted: () -> Unit,
+) {
+    var confirmDelete by rememberSaveable(id) { mutableStateOf(false) }
     val playlists by model.playlists.collectAsStateWithLifecycle()
     val tracksFlow = remember(id, model) { model.playlistTracks(id) }
     val tracks by tracksFlow.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -107,12 +122,25 @@ fun PlaylistScreen(id: Long, model: LibraryViewModel, onTrack: (Long) -> Unit) {
         }
         return
     }
+    if (confirmDelete) {
+        DeletePlaylistDialog(
+            name = playlist.name,
+            onDismiss = { confirmDelete = false },
+            onConfirm = {
+                confirmDelete = false
+                model.deletePlaylist(id, onDeleted)
+            },
+        )
+    }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(playlist.name, style = MaterialTheme.typography.headlineMedium)
                 if (playlist.description.isNotBlank()) Text(playlist.description)
                 Text(stringResource(R.string.playlist_count, playlist.trackCount))
+                OutlinedButton(onClick = { confirmDelete = true }) {
+                    Text(stringResource(R.string.delete_playlist))
+                }
                 if (tracks.isEmpty()) Text(stringResource(R.string.no_playlist_tracks))
             }
         }
@@ -150,7 +178,6 @@ fun FavoritesScreen(model: LibraryViewModel, onTrack: (Long) -> Unit) {
 fun TrackDetailsScreen(id: Long, model: LibraryViewModel, onCreatePlaylist: () -> Unit) {
     val trackFlow = remember(id, model) { model.track(id) }
     val track by trackFlow.collectAsStateWithLifecycle(initialValue = null)
-    val favorites by model.favorites.collectAsStateWithLifecycle()
     val playlists by model.playlists.collectAsStateWithLifecycle()
     var choosePlaylist by rememberSaveable { mutableStateOf(false) }
     val current = track
@@ -160,7 +187,7 @@ fun TrackDetailsScreen(id: Long, model: LibraryViewModel, onCreatePlaylist: () -
         }
         return
     }
-    val favorite = favorites.any { it.id == id }
+    val favorite = current.favorite
     Column(
         Modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

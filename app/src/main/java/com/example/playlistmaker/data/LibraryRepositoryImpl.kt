@@ -1,12 +1,11 @@
 package com.example.playlistmaker.data
 
-import androidx.room.withTransaction
 import com.example.playlistmaker.domain.LibraryRepository
 import com.example.playlistmaker.domain.Track
 import kotlinx.coroutines.flow.map
 
-internal fun TrackEntity.toTrack() = Track(id, title, artist, durationSeconds, artworkUrl)
-internal fun Track.toEntity() = TrackEntity(id, title, artist, durationSeconds, artworkUrl)
+internal fun TrackEntity.toTrack() = Track(id, title, artist, durationSeconds, artworkUrl, favorite)
+internal fun Track.toMetadata() = TrackMetadata(id, title, artist, durationSeconds, artworkUrl)
 
 class LibraryRepositoryImpl(private val database: AppDatabase) : LibraryRepository {
     private val playlists = database.playlists()
@@ -23,12 +22,7 @@ class LibraryRepositoryImpl(private val database: AppDatabase) : LibraryReposito
     override suspend fun addToPlaylist(playlistId: Long, trackId: Long) =
         playlists.addTrack(PlaylistTrackEntity(playlistId, trackId))
 
-    override suspend fun toggleFavorite(trackId: Long) {
-        database.withTransaction {
-            if (tracks.isFavorite(trackId)) tracks.unfavorite(trackId)
-            else tracks.favorite(FavoriteEntity(trackId))
-        }
-    }
+    override suspend fun toggleFavorite(trackId: Long) = tracks.toggleFavorite(trackId)
 
     override suspend fun removeFavorite(trackId: Long) = tracks.unfavorite(trackId)
     override suspend fun deletePlaylist(id: Long) = playlists.delete(id)

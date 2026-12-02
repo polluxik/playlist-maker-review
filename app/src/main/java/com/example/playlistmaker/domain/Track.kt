@@ -8,6 +8,7 @@ data class Track(
     val artist: String,
     val durationSeconds: Int,
     val artworkUrl: String? = null,
+    val favorite: Boolean = false,
 ) {
     val duration: String
         get() = String.format(Locale.ROOT, "%02d:%02d", durationSeconds / 60, durationSeconds % 60)

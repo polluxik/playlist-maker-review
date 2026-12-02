@@ -18,7 +18,7 @@ sealed interface SearchState {
     data object Initial : SearchState
     data object Searching : SearchState
     data class Success(val tracks: List<Track>) : SearchState
-    data object Fail : SearchState
+    data class Fail(val query: String) : SearchState
 }
 
 class SearchViewModel(
@@ -44,11 +44,16 @@ class SearchViewModel(
                 }
                 SearchState.Success(withContext(Dispatchers.IO) { repository.searchTracks(query) })
             } catch (_: IOException) {
-                SearchState.Fail
+                SearchState.Fail(query)
             } catch (_: SQLiteException) {
-                SearchState.Fail
+                SearchState.Fail(query)
             }
         }
+    }
+
+    fun retry() {
+        val failed = _state.value as? SearchState.Fail ?: return
+        search(failed.query)
     }
 
     fun clear() {

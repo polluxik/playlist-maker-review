@@ -33,7 +33,10 @@ class LibraryViewModel(private val repository: LibraryRepository) : ViewModel() 
 
     fun toggleFavorite(id: Long) = change { repository.toggleFavorite(id) }
     fun removeFavorite(id: Long) = change { repository.removeFavorite(id) }
-    fun deletePlaylist(id: Long) = change { repository.deletePlaylist(id) }
+    fun deletePlaylist(id: Long, onDeleted: () -> Unit = {}) = change {
+        repository.deletePlaylist(id)
+        onDeleted()
+    }
 
     fun dismissError() { _error.value = false }
 

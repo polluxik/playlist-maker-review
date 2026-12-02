@@ -86,7 +86,9 @@ fun PlaylistHost(
             }
             composable("favorites") { FavoritesScreen(library, openTrack) }
             composable("playlist/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
-                PlaylistScreen(requireNotNull(entry.arguments).getLong("id"), library, openTrack)
+                PlaylistScreen(requireNotNull(entry.arguments).getLong("id"), library, openTrack) {
+                    if (nav.currentBackStackEntry == entry) nav.popBackStack()
+                }
             }
             composable("track/{id}", listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                 TrackDetailsScreen(requireNotNull(entry.arguments).getLong("id"), library) {

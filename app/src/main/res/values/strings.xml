@@ -44,4 +44,6 @@
     <string name="library_error">Не удалось сохранить изменения. Попробуйте ещё раз.</string>
     <string name="ok">ОК</string>
     <string name="music_placeholder">♫</string>
+    <string name="search_retry">Обновить</string>
+    <string name="delete_playlist">Удалить плейлист</string>
 </resources>

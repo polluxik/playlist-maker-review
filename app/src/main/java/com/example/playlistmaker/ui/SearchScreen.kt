@@ -73,10 +73,16 @@ fun SearchScreen(viewModel: SearchViewModel, onTrack: (Long) -> Unit) {
                     }
                 }
                 SearchState.Searching -> CircularProgressIndicator()
-                SearchState.Fail -> Text(
-                    stringResource(R.string.search_error),
-                    color = MaterialTheme.colorScheme.error,
-                )
+                is SearchState.Fail -> Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.search_error), color = MaterialTheme.colorScheme.error)
+                    Button(onClick = {
+                        query = current.query
+                        viewModel.retry()
+                    }) { Text(stringResource(R.string.search_retry)) }
+                }
                 is SearchState.Success -> {
                     if (current.tracks.isEmpty()) {
                         Text(stringResource(R.string.search_empty))

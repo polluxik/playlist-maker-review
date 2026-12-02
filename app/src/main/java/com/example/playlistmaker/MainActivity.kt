@@ -13,7 +13,7 @@ import androidx.room.Room
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.playlistmaker.data.Storage
+import com.example.playlistmaker.data.MIGRATION_1_2
 import com.example.playlistmaker.data.AppDatabase
 import com.example.playlistmaker.data.ITunesClient
 import com.example.playlistmaker.data.LibraryRepositoryImpl
@@ -28,14 +28,14 @@ private val android.content.Context.historyStore by preferencesDataStore("search
 class MainActivity : ComponentActivity() {
     private fun buildDatabase(): AppDatabase = Room.databaseBuilder(
         applicationContext, AppDatabase::class.java, "playlist-maker.db",
-    ).build()
+    ).addMigrations(MIGRATION_1_2).build()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val database by lazy { buildDatabase() }
         val factory = viewModelFactory {
             initializer {
                 SearchViewModel(
-                    TracksRepositoryImpl(ITunesClient(), Storage(), database.tracks()),
+                    TracksRepositoryImpl(ITunesClient(), database.tracks()),
                     SearchHistoryImpl(applicationContext.historyStore),
                 )
             }

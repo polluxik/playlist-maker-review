@@ -1,11 +1,22 @@
 package com.example.playlistmaker.data
 
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "tracks")
 data class TrackEntity(
     @PrimaryKey val id: Long,
+    val title: String,
+    val artist: String,
+    val durationSeconds: Int,
+    val artworkUrl: String?,
+    @ColumnInfo(defaultValue = "0") val favorite: Boolean = false,
+)
+
+data class TrackMetadata(
+    val id: Long,
     val title: String,
     val artist: String,
     val durationSeconds: Int,
@@ -32,33 +43,24 @@ data class PlaylistEntity(
 )
 data class PlaylistTrackEntity(val playlistId: Long, val trackId: Long)
 
-@Entity(
-    tableName = "favorites",
-    foreignKeys = [
-        ForeignKey(entity = TrackEntity::class, parentColumns = ["id"],
-            childColumns = ["trackId"], onDelete = ForeignKey.CASCADE),
-    ],
-)
-data class FavoriteEntity(@PrimaryKey val trackId: Long)
-
 @Dao
 interface TrackDao {
-    @Upsert
-    suspend fun store(tracks: List<TrackEntity>)
+    @Upsert(entity = TrackEntity::class)
+    suspend fun store(tracks: List<TrackMetadata>)
+
+    @Query("SELECT * FROM tracks WHERE id IN (:ids)")
+    suspend fun findByIds(ids: List<Long>): List<TrackEntity>
 
     @Query("SELECT * FROM tracks WHERE id = :id")
     fun track(id: Long): Flow<TrackEntity?>
 
-    @Query("SELECT tracks.* FROM favorites JOIN tracks ON tracks.id = favorites.trackId ORDER BY tracks.title")
+    @Query("SELECT * FROM tracks WHERE favorite = 1 ORDER BY title")
     fun favorites(): Flow<List<TrackEntity>>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE trackId = :id)")
-    suspend fun isFavorite(id: Long): Boolean
+    @Query("UPDATE tracks SET favorite = NOT favorite WHERE id = :id")
+    suspend fun toggleFavorite(id: Long)
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun favorite(entry: FavoriteEntity)
-
-    @Query("DELETE FROM favorites WHERE trackId = :id")
+    @Query("UPDATE tracks SET favorite = 0 WHERE id = :id")
     suspend fun unfavorite(id: Long)
 }
 
@@ -81,11 +83,19 @@ interface PlaylistDao {
 }
 
 @Database(
-    entities = [TrackEntity::class, PlaylistEntity::class, PlaylistTrackEntity::class, FavoriteEntity::class],
-    version = 1,
+    entities = [TrackEntity::class, PlaylistEntity::class, PlaylistTrackEntity::class],
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tracks(): TrackDao
     abstract fun playlists(): PlaylistDao
+}
+
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE tracks ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE tracks SET favorite = 1 WHERE id IN (SELECT trackId FROM favorites)")
+        db.execSQL("DROP TABLE favorites")
+    }
 }
